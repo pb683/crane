@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kran</title>
+    <style>
+        body { margin: 0; overflow: hidden; background-color: #000; }
+        canvas { display: block; }
+    </style>
+</head>
+<body>
+
+    <script type="importmap">
+        {
+            "imports": {
+                "three": "https://cdn.jsdelivr.net/npm/three@0.163/build/three.module.js",
+        		"three/addons/": "https://cdn.jsdelivr.net/npm/three@0.163/examples/jsm/"
+            }
+        }
+    </script>
+
+    <script type="module">
+        import * as THREE from 'three';
+        import {MTLLoader} from 'three/addons/loaders/MTLLoader.js';
+        import {OBJLoader} from 'three/addons/loaders/OBJLoader.js';
+
+        const scene = new THREE.Scene();
+
+
+        // kamera
+        const camera = new THREE.PerspectiveCamera(75, window.innerWidth / window.innerHeight, 0.1, 5000);
+        camera.position.z = 2500;
+        camera.position.y = 700;
+
+        // renderer
+        const renderer = new THREE.WebGLRenderer({ antialias: true });
+        renderer.setSize(window.innerWidth, window.innerHeight);
+        document.body.appendChild(renderer.domElement);
+
+        // geometri
+        const geometry_vann = new THREE.PlaneGeometry(10000, 10000);
+        const material_vann = new THREE.MeshStandardMaterial({ color: 0x0088FF, side: THREE.DoubleSide });
+        const vann = new THREE.Mesh(geometry_vann, material_vann);
+        scene.add(vann);
+        vann.rotateX(Math.PI / 2)
+
+        let slew = null;
+        let boat = null;
+        let pedestal = null;
+        let boom = null;
+        let jib = null;
+
+        {
+          const mtlLoader = new MTLLoader();
+          mtlLoader.load('boat_test3.mtl', (mtl) => {
+            mtl.preload();
+
+            const objLoader = new OBJLoader();
+            objLoader.setMaterials(mtl);
+            objLoader.load('boat_test3.obj', (objekt) => {
+              boat = objekt; 
+              scene.add(boat);
+            });
+          });
+        }
+        {
+          const mtlLoader = new MTLLoader();
+          mtlLoader.load('pedestal_export.mtl', (mtl) => {
+            mtl.preload();
+
+            const objLoader = new OBJLoader();
+            objLoader.setMaterials(mtl);
+            objLoader.load('pedestal_export.obj', (objekt) => {
+              pedestal = objekt; 
+              boat.add(pedestal);
+            });
+          });
+        }
+        {
+          const mtlLoader = new MTLLoader();
+          mtlLoader.load('sb_100_mast_asm_sw0001.mtl', (mtl) => {
+            mtl.preload();
+
+            const objLoader = new OBJLoader();
+            objLoader.setMaterials(mtl);
+            objLoader.load('sb_100_mast_asm_sw0001.obj', (objekt) => {
+              slew = objekt;
+              pedestal.add(slew);
+              slew.position.set(-277.841, 261.241, -174.299);
+
+              const mtlLoader2 = new MTLLoader();
+              mtlLoader2.load('boom_sb100_asm_sw0002.mtl', (mtl2) => {
+                mtl2.preload();
+
+                const objLoader2 = new OBJLoader();
+                objLoader2.setMaterials(mtl2);
+                objLoader2.load('boom_sb100_asm_sw0002.obj', (objekt2) => {
+                  boom = objekt2;
+                  slew.add(boom);
+                  boom.position.set(22.5762, 85.2680, 0);
+                  boom.rotateY(-Math.PI / 2);
+                  boom.rotateX(Math.PI / 2);
+
+                  const mtlLoader3 = new MTLLoader();
+                  mtlLoader2.load('jib_sb100_asm_sw0001.mtl', (mtl3) => {
+                    mtl3.preload();
+
+                    const objLoader3 = new OBJLoader();
+                    objLoader3.setMaterials(mtl3);
+                    objLoader3.load('jib_sb100_asm_sw0001.obj', (objekt3) => {
+                      jib = objekt3
+                      boom.add(jib);
+                      jib.position.set(0, -500, -2.5);
+                      jib.rotateY(Math.PI / 2);
+                      jib.rotateZ(Math.PI);
+                    });
+                  });
+
+                });
+              });
+
+            });
+          });
+        }
+
+
+
+        // lys
+        const light = new THREE.DirectionalLight(0xffffff, 2);
+        const ambient = new THREE.AmbientLight(0xffffff, 0.5);
+        light.position.set(2, 500, 5);
+        scene.add(light, ambient);
+
+        // animer
+        let slew_pos = null;
+        let heave = null;
+        let roll = null;
+        let roll_step = 0.001;
+        let jib_pos = null;
+        let jib_step = 0.01;
+        let boom_pos = null;
+        let boom_step = 0.01;
+        function animate() {
+            requestAnimationFrame(animate);
+            heave += 0.01;
+            boat.position.y += Math.sin(heave);
+
+            roll += roll_step
+            boat.rotation.x += roll_step
+            if (roll >= Math.PI / 8) {
+              roll_step = -0.001
+            }
+            if (roll <= -Math.PI / 8) {
+              roll_step = 0.001
+            }
+            
+            slew_pos += 0.01;
+            slew.rotation.y += 0.01;
+
+            jib_pos += jib_step;
+            jib.rotation.z += jib_step;
+            if (jib_pos >= 0.8) {
+              jib_step = -0.01
+            }
+            if (jib_pos <= -1.2) {
+              jib_step = 0.01
+            }
+
+            boom_pos += boom_step;
+            boom.rotation.y += boom_step;
+            if (boom_pos >= 1) {
+              boom_step = -0.01
+            }
+            if (boom_pos <= -1) {
+              boom_step = 0.01
+            }
+
+            renderer.render(scene, camera);
+        }
+
+
+        animate();
+
+        window.addEventListener('resize', () => {
+            camera.aspect = window.innerWidth / window.innerHeight;
+            camera.updateProjectionMatrix();
+            renderer.setSize(window.innerWidth, window.innerHeight);
+        });
+    </script>
+</body>
+</html>

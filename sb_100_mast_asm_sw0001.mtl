@@ -1,0 +1,33 @@
+﻿newmtl DEFAULT_MTL
+Kd 0.635 0.686 0.749
+
+newmtl MTL0 
+Kd 1.000 1.000 0.000
+
+newmtl MTL1 
+Kd 1.000 1.000 0.627
+
+newmtl MTL2 
+Kd 0.000 0.000 0.529
+
+newmtl MTL3 
+Kd 0.588 0.588 0.588
+
+newmtl MTL4 
+Kd 0.471 0.471 0.471
+
+newmtl MTL5 
+Kd 0.669 0.670 0.655
+
+newmtl MTL6 
+Kd 0.902 0.902 0.902
+
+newmtl MTL7 
+Kd 1.000 1.000 0.949
+
+newmtl MTL8 
+Kd 0.000 0.000 0.000
+
+newmtl MTL9 
+Kd 0.011 0.012 1.000
+
